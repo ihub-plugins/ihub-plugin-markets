@@ -25,6 +25,7 @@ A live stock & cryptocurrency terminal plugin for [ihub](https://github.com/inka
 ```bash
 ihub plugin install markets
 ihub plugin install inkandcoin/ihub-plugin-markets   # straight from the repository
+ihub plugin install ~/Projects/ihub-plugin-markets --id markets   # from a local checkout
 ihub markets list
 ihub markets quote NVDA
 ihub markets add 0700.HK Tencent
