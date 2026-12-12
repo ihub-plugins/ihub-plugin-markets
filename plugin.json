@@ -1,0 +1,215 @@
+{
+  "schema": 1,
+  "id": "markets",
+  "name": "@name",
+  "icon": "arrowUpRight",
+  "description": "@description",
+  "keywords": "markets stock stocks crypto bitcoin btc eth ticker 股票 行情 加密货币 币圈 大盘 自选",
+  "kind": "third-party",
+  "trust": "full",
+  "version": "0.1.0",
+  "min_ihub": "0.1.0",
+  "enable": {
+    "default": true
+  },
+  "faces": {
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/markets/config",
+        "handler": "_config_get",
+        "params": []
+      },
+      {
+        "method": "POST",
+        "path": "/api/markets/config",
+        "handler": "_config_save",
+        "params": [
+          {
+            "name": "payload",
+            "in": "body",
+            "fields": [
+              {
+                "name": "color_scheme",
+                "type": "str",
+                "nullable": true,
+                "default": null,
+                "help": "@param.color_scheme"
+              },
+              {
+                "name": "refresh_sec",
+                "type": "int",
+                "nullable": true,
+                "default": null,
+                "help": "@param.refresh_sec"
+              },
+              {
+                "name": "symbols",
+                "type": "str",
+                "nullable": true,
+                "default": null,
+                "help": "@param.symbols"
+              }
+            ],
+            "default": ""
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/markets/quotes",
+        "handler": "_quotes_get",
+        "params": [
+          {
+            "name": "symbols",
+            "type": "str",
+            "required": false,
+            "help": "@param.symbols_query",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/markets/chart",
+        "handler": "_chart_get",
+        "params": [
+          {
+            "name": "symbol",
+            "type": "str",
+            "required": false,
+            "help": "@param.symbol",
+            "default": ""
+          },
+          {
+            "name": "range",
+            "type": "str",
+            "required": false,
+            "help": "@param.range",
+            "default": "1d"
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/markets/search",
+        "handler": "_search_get",
+        "params": [
+          {
+            "name": "q",
+            "type": "str",
+            "required": false,
+            "help": "@param.q",
+            "default": ""
+          }
+        ]
+      }
+    ],
+    "mcp": [
+      {
+        "name": "markets_quote",
+        "description": "@mcp.quote",
+        "handler": "_mcp_quote",
+        "params": [
+          {
+            "name": "symbol",
+            "type": "str",
+            "required": true,
+            "help": "@param.symbol"
+          },
+          {
+            "name": "range",
+            "type": "str",
+            "required": false,
+            "help": "@param.range",
+            "default": "1d"
+          }
+        ]
+      },
+      {
+        "name": "markets_watchlist",
+        "description": "@mcp.watchlist",
+        "handler": "_mcp_watchlist",
+        "params": []
+      }
+    ],
+    "cli": {
+      "command": "markets",
+      "help": "@cli.help",
+      "subcommands": [
+        {
+          "name": "quote",
+          "implicit": true,
+          "help": "@cli.quote",
+          "handler": "_cli_quote",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "str",
+              "required": false,
+              "help": "@param.symbol",
+              "default": "",
+              "positional": true,
+              "nargs": "?"
+            },
+            {
+              "name": "range",
+              "type": "str",
+              "required": false,
+              "help": "@param.range",
+              "default": "1d"
+            }
+          ]
+        },
+        {
+          "name": "list",
+          "help": "@cli.list",
+          "handler": "_cli_list"
+        },
+        {
+          "name": "add",
+          "help": "@cli.add",
+          "handler": "_cli_add",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "str",
+              "positional": true,
+              "help": "@param.symbol",
+              "default": "",
+              "nargs": "?"
+            },
+            {
+              "name": "name",
+              "type": "str",
+              "required": false,
+              "positional": true,
+              "help": "@param.name",
+              "default": "",
+              "nargs": "?"
+            }
+          ]
+        },
+        {
+          "name": "remove",
+          "help": "@cli.remove",
+          "handler": "_cli_remove",
+          "params": [
+            {
+              "name": "symbol",
+              "type": "str",
+              "positional": true,
+              "help": "@param.symbol",
+              "default": "",
+              "nargs": "?"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "presentation": {
+    "launcher": true,
+    "panel": "panel/index.html"
+  }
+}
