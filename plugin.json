@@ -9,6 +9,8 @@
   "trust": "full",
   "version": "0.1.0",
   "min_ihub": "0.1.0",
+  "author": "Ink & Coin Studio",
+  "homepage": "https://inkandcoin.com",
   "enable": {
     "default": true
   },
