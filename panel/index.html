@@ -6,7 +6,7 @@
 <title>Markets Terminal</title>
 <style>
   :root {
-    color-scheme: dark light;
+    color-scheme: dark;
     --bg: #06080d;
     --bg-elev: rgba(14, 19, 29, 0.78);
     --bg-card: rgba(17, 23, 35, 0.86);
@@ -45,8 +45,8 @@
     --down-glow: rgba(16, 216, 139, 0.22);
   }
 
-  @media (prefers-color-scheme: light) {
-    :root {
+  :root[data-theme="light"] {
+    color-scheme: light;
       --bg: #f3f5f9;
       --bg-elev: rgba(255, 255, 255, 0.85);
       --bg-card: rgba(255, 255, 255, 0.96);
@@ -66,14 +66,46 @@
       --down: #e11d48;
       --down-soft: rgba(225, 29, 72, 0.12);
       --down-glow: rgba(225, 29, 72, 0.14);
-    }
-    html[data-scheme="cn"] {
+  }
+  :root[data-theme="light"][data-scheme="cn"] {
       --up: #e11d48;
       --up-soft: rgba(225, 29, 72, 0.12);
       --up-glow: rgba(225, 29, 72, 0.14);
       --down: #059669;
       --down-soft: rgba(5, 150, 105, 0.12);
       --down-glow: rgba(5, 150, 105, 0.14);
+  }
+  /* Standalone visit without a host theme message: follow the OS preference. */
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+      color-scheme: light;
+        --bg: #f3f5f9;
+        --bg-elev: rgba(255, 255, 255, 0.85);
+        --bg-card: rgba(255, 255, 255, 0.96);
+        --bg-hover: rgba(15, 23, 42, 0.04);
+        --bg-active: rgba(37, 99, 235, 0.08);
+        --line: rgba(15, 23, 42, 0.085);
+        --line-strong: rgba(15, 23, 42, 0.16);
+        --fg: #0f172a;
+        --fg-soft: #334155;
+        --muted: #64748b;
+        --accent: #2563eb;
+        --accent-soft: rgba(37, 99, 235, 0.12);
+        --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+        --up: #059669;
+        --up-soft: rgba(5, 150, 105, 0.12);
+        --up-glow: rgba(5, 150, 105, 0.14);
+        --down: #e11d48;
+        --down-soft: rgba(225, 29, 72, 0.12);
+        --down-glow: rgba(225, 29, 72, 0.14);
+    }
+    :root[data-scheme="cn"]:not([data-theme]) {
+        --up: #e11d48;
+        --up-soft: rgba(225, 29, 72, 0.12);
+        --up-glow: rgba(225, 29, 72, 0.14);
+        --down: #059669;
+        --down-soft: rgba(5, 150, 105, 0.12);
+        --down-glow: rgba(5, 150, 105, 0.14);
     }
   }
 
@@ -411,10 +443,13 @@
   .badge-mono.stock { background: linear-gradient(135deg, rgba(59,130,246,.22), rgba(99,102,241,.10)); color: #7cb3ff; }
   .badge-mono.crypto { background: linear-gradient(135deg, rgba(245,158,11,.24), rgba(234,88,12,.10)); color: #fbbf24; }
   .badge-mono.index { background: linear-gradient(135deg, rgba(168,85,247,.24), rgba(236,72,153,.10)); color: #c084fc; }
+  :root[data-theme="light"] .badge-mono.stock { color: #2563eb; }
+  :root[data-theme="light"] .badge-mono.crypto { color: #d97706; }
+  :root[data-theme="light"] .badge-mono.index { color: #7c3aed; }
   @media (prefers-color-scheme: light) {
-    .badge-mono.stock { color: #2563eb; }
-    .badge-mono.crypto { color: #d97706; }
-    .badge-mono.index { color: #7c3aed; }
+    :root:not([data-theme]) .badge-mono.stock { color: #2563eb; }
+    :root:not([data-theme]) .badge-mono.crypto { color: #d97706; }
+    :root:not([data-theme]) .badge-mono.index { color: #7c3aed; }
   }
 
   .w-meta { min-width: 0; }
@@ -1793,6 +1828,18 @@ function applyLang(code) {
 }
 window.addEventListener('storage', (e) => {
   if (e.key === 'ihub.lang') applyLang(e.newValue);
+});
+
+/* Host theme: the workbench posts { type: 'ihub:theme', theme } on load and on every switch
+   (ihub's day/night mode is independent of the OS preference; the media query is the fallback). */
+function applyTheme(theme) {
+  if (theme !== 'light' && theme !== 'dark') return;
+  document.documentElement.dataset.theme = theme;
+}
+window.addEventListener('message', (e) => {
+  if (e.source !== window.parent) return;
+  const m = e.data;
+  if (m && typeof m === 'object' && m.type === 'ihub:theme') applyTheme(m.theme);
 });
 
 (async function boot() {
