@@ -48,26 +48,30 @@ jobs:
         run: |
           set -euo pipefail
           ID="markets"
+          OS_NAME="${{ matrix.goos }}"
+          ARCH_NAME="${{ matrix.goarch }}"
           BIN=$(python3 -c 'import json,os; print(os.path.basename(json.load(open("manifest.json"))["command"][0]))')
-          BUNDLE="$RUNNER_TEMP/stage/bundle"
-          mkdir -p "$BUNDLE"
+          BUNDLE="$RUNNER_TEMP/stage/$OS_NAME-$ARCH_NAME/bundle"
+          OUT_DIR="$RUNNER_TEMP/out"
+          mkdir -p "$BUNDLE" "$OUT_DIR"
           cp manifest.json "$BUNDLE/manifest.json"
           for d in panel locales icons assets; do
             if [ -d "$d" ]; then cp -R "$d" "$BUNDLE/"; fi
           done
-          CGO_ENABLED=0 GOOS="${{ matrix.goos }}" GOARCH="${{ matrix.goarch }}" go build -ldflags "-s -w" -o "$BUNDLE/$BIN" .
+          CGO_ENABLED=0 GOOS="$OS_NAME" GOARCH="$ARCH_NAME" go build -ldflags "-s -w" -o "$BUNDLE/$BIN" .
           chmod 755 "$BUNDLE/$BIN"
-          mkdir -p "$RUNNER_TEMP/out"
-          tar -czf "$RUNNER_TEMP/out/$ID-${{ matrix.goos }}-${{ matrix.goarch }}.tar.gz" -C "$BUNDLE" .
-          tar -tzf "$RUNNER_TEMP/out/$ID-${ matrix.goos }-${ matrix.goarch }.tar.gz" > "$RUNNER_TEMP/tarlist.txt"
-          grep -q "manifest.json" "$RUNNER_TEMP/tarlist.txt"
-          echo "ASSET=$ID-${{ matrix.goos }}-${{ matrix.goarch }}.tar.gz" >> "$GITHUB_ENV"
+          TARBALL="$OUT_DIR/$ID-$OS_NAME-$ARCH_NAME.tar.gz"
+          tar -czf "$TARBALL" -C "$BUNDLE" .
+          tar -tzf "$TARBALL" > "$OUT_DIR/tarlist.txt"
+          grep -q 'manifest.json' "$OUT_DIR/tarlist.txt"
+          echo "ASSET=$ID-$OS_NAME-$ARCH_NAME.tar.gz" >> "$GITHUB_ENV"
 
       - name: Upload asset to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
+          set -euo pipefail
           gh release upload "${GITHUB_REF_NAME}" "$RUNNER_TEMP/out/$ASSET" --clobber --repo "${GITHUB_REPOSITORY}"
 
       - name: Upload bundle artifact for checksums
