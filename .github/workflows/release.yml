@@ -1,0 +1,89 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: darwin
+            goarch: amd64
+          - goos: darwin
+            goarch: arm64
+          - goos: linux
+            goarch: amd64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Build and package prebuilt bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          ID="markets"
+          BIN=$(python3 -c 'import json,os; print(os.path.basename(json.load(open("manifest.json"))["command"][0]))')
+          STAGE="$RUNNER_TEMP/stage"
+          BUNDLE="$STAGE/bundle"
+          mkdir -p "$BUNDLE"
+          CGO_ENABLED=0 GOOS="${{ matrix.goos }}" GOARCH="${{ matrix.goarch }}" go build -ldflags "-s -w" -o "$STAGE/$BIN" .
+          cp -R "dist/$ID/." "$BUNDLE/"
+          cp "$STAGE/$BIN" "$BUNDLE/$BIN"
+          chmod 755 "$BUNDLE/$BIN"
+          mkdir -p "$RUNNER_TEMP/out"
+          tar -czf "$RUNNER_TEMP/out/$ID-${{ matrix.goos }}-${{ matrix.goarch }}.tar.gz" -C "$BUNDLE" .
+          echo "ASSET=$ID-${{ matrix.goos }}-${{ matrix.goarch }}.tar.gz" >> "$GITHUB_ENV"
+
+      - name: Ensure GitHub Release exists and upload asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" || \
+            gh release create "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --title "${GITHUB_REF_NAME}" --notes "Prebuilt Go binaries (darwin-arm64, darwin-amd64, linux-amd64)"
+          gh release upload "${GITHUB_REF_NAME}" "$RUNNER_TEMP/out/$ASSET" --clobber --repo "${GITHUB_REPOSITORY}"
+
+      - name: Upload bundle artifact for checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: ${{ runner.temp }}/out/*.tar.gz
+          if-no-files-found: error
+
+  checksums:
+    runs-on: ubuntu-latest
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - name: Download all bundles
+        uses: actions/download-artifact@v4
+        with:
+          pattern: bundle-*
+          merge-multiple: true
+          path: dist-bundles
+
+      - name: Generate checksums.txt and upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist-bundles
+          sha256sum *.tar.gz > checksums.txt
+          cat checksums.txt
+          gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" || \
+            gh release create "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --title "${GITHUB_REF_NAME}" --notes "Prebuilt Go binaries (darwin-arm64, darwin-amd64, linux-amd64)"
+          gh release upload "${GITHUB_REF_NAME}" checksums.txt --clobber --repo "${GITHUB_REPOSITORY}"
