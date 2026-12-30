@@ -22,9 +22,9 @@ var (
 	yahooHosts = []string{"https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"}
 	binanceAPI = "https://api.binance.com/api/v3"
 
-	tencentQuoteURL  = "https://qt.gtimg.cn/q="
-	tencentKlineURL  = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get"
-	tencentMinuteURL = "https://web.ifzq.gtimg.cn/appstock/app/minute/query"
+	tencentQuoteURL   = "https://qt.gtimg.cn/q="
+	tencentKlineURL   = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get"
+	tencentMinuteURL  = "https://web.ifzq.gtimg.cn/appstock/app/minute/query"
 	tencentSuggestURL = "https://smartbox.gtimg.cn/s3/"
 
 	sinaUSDailyURL = "https://stock.finance.sina.com.cn/usstock/api/jsonp_v2.php/var%20_=/US_MinKService.getDailyK"
@@ -42,7 +42,7 @@ var rangeDays = map[string]int{"1d": 1, "5d": 7, "1mo": 31, "3mo": 93, "6mo": 18
 
 type rangeSpec struct {
 	yRange, yInterval, bInterval string
-	bLimit                      int
+	bLimit                       int
 }
 
 var rangeMap = map[string]rangeSpec{

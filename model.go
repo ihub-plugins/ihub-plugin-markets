@@ -52,7 +52,7 @@ func defaultSymbols() []symEntry {
 }
 
 func configPath() string {
-	return filepath.Join(kit.ConfigRoot(), configName)
+	return pluginDataPath(configName)
 }
 
 var slugBadRe = regexp.MustCompile(`[^a-z0-9-]+`)
@@ -295,4 +295,21 @@ func formatPct(value any) string {
 		sign = "+"
 	}
 	return sign + strconv.FormatFloat(f, 'f', 2, 64) + "%"
+}
+
+func pluginDataPath(fileName string) string {
+	dir := strings.TrimSpace(os.Getenv("IHUB_DATA_DIR"))
+	if dir == "" {
+		dir = filepath.Join(kit.ConfigRoot(), "data", "markets")
+	}
+	target := filepath.Join(dir, fileName)
+	if _, err := os.Stat(target); os.IsNotExist(err) {
+		legacy := filepath.Join(kit.ConfigRoot(), fileName)
+		if fi, lerr := os.Stat(legacy); lerr == nil && !fi.IsDir() {
+			if os.MkdirAll(filepath.Dir(target), 0o755) == nil {
+				_ = os.Rename(legacy, target)
+			}
+		}
+	}
+	return target
 }
