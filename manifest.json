@@ -1,0 +1,31 @@
+{
+  "id": "markets",
+  "version": "1.0.0",
+  "name": {
+    "en": "Markets",
+    "zh-CN": "行情"
+  },
+  "description": {
+    "en": "Live stock & crypto terminal with interactive charts, sparklines, and wall cards (no API key)",
+    "zh-CN": "股票与加密货币实时行情终端：交互 K 线、分时走势与墙面卡片（免 key）"
+  },
+  "icon": "globe",
+  "command": ["./markets"],
+  "transport": "auto",
+  "panel": "panel",
+  "cache_ttl_seconds": 60,
+  "idle_timeout_seconds": 120,
+  "api_prefixes": [
+    "/api/markets"
+  ],
+  "tiles": [
+    {
+      "id": "cells",
+      "title": {
+        "en": "Markets",
+        "zh-CN": "行情"
+      },
+      "path": "/tile/cells"
+    }
+  ]
+}
