@@ -6,6 +6,7 @@ IHUB_BIN ?= $(HOME)/.local/bin/ihub
 build:
 	mkdir -p $(BUNDLE)/panel
 	cp manifest.json $(BUNDLE)/manifest.json
+	cp icon.svg $(BUNDLE)/icon.svg
 	cp -R panel/. $(BUNDLE)/panel/
 	CGO_ENABLED=0 go build -ldflags "-s -w" -o $(BUNDLE)/markets .
 

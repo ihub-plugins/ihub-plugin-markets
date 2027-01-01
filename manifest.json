@@ -9,7 +9,8 @@
     "en": "Live stock & crypto terminal with interactive charts, sparklines, and wall cards (no API key)",
     "zh-CN": "股票与加密货币实时行情终端：交互 K 线、分时走势与墙面卡片（免 key）"
   },
-  "icon": "globe",
+  "icon": "chartLine",
+  "app_icon": "icon.svg",
   "command": [
     "./markets"
   ],
