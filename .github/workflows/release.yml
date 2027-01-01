@@ -55,6 +55,7 @@ jobs:
           OUT_DIR="$RUNNER_TEMP/out"
           mkdir -p "$BUNDLE" "$OUT_DIR"
           cp manifest.json "$BUNDLE/manifest.json"
+          if [ -f icon.svg ]; then cp icon.svg "$BUNDLE/"; fi
           for d in panel locales icons assets; do
             if [ -d "$d" ]; then cp -R "$d" "$BUNDLE/"; fi
           done
