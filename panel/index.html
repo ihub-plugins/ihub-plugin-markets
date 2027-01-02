@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Markets Terminal</title>
+<link rel="icon" type="image/svg+xml" href="app-icon.svg">
 <style>
   :root {
     color-scheme: dark;
@@ -212,13 +213,8 @@
   .brand-icon {
     width: 28px;
     height: 28px;
-    border-radius: 9px;
-    background: linear-gradient(135deg, #3b82f6, #10b981);
-    display: grid;
-    place-items: center;
-    color: #fff;
-    box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
     flex-shrink: 0;
+    display: block;
   }
   .brand-title {
     font-size: 14.5px;
@@ -843,12 +839,7 @@
   <!-- Top Telemetry & Controls Bar -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-icon" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
-          <polyline points="16 7 22 7 22 13"></polyline>
-        </svg>
-      </div>
+      <img class="brand-icon" src="app-icon.svg" alt="" width="28" height="28" />
       <span class="brand-title" id="brandTitle">Markets</span>
     </div>
 
